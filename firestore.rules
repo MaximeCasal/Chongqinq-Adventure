@@ -1,0 +1,147 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidFact(data) {
+      return data.keys().hasAll(['title', 'body', 'category', 'authorId', 'authorName', 'tripId', 'createdAt'])
+        && data.keys().hasOnly(['title', 'body', 'category', 'authorId', 'authorName', 'tripId', 'createdAt'])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 8 && data.body.size() <= 500
+        && data.category in ['china', 'chongqing', 'shared']
+        && isValidId(data.authorId) && data.authorId == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.tripId == 'chongqing-2027'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidActivitySelection(data) {
+      return data.keys().hasAll(['activityKey', 'ownerId', 'authorName', 'status', 'note', 'tripId', 'updatedAt'])
+        && data.keys().hasOnly(['activityKey', 'ownerId', 'authorName', 'status', 'note', 'tripId', 'updatedAt'])
+        && data.activityKey is string && data.activityKey.size() >= 2 && data.activityKey.size() <= 64 && data.activityKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.status in ['must_do', 'planned', 'done']
+        && data.note is string && data.note.size() <= 280
+        && data.tripId == 'chongqing-2027'
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTripActivity(data) {
+      return data.keys().hasAll([
+          'activityKey', 'title', 'subtitle', 'category', 'district',
+          'duration', 'bestMoment', 'description', 'insiderTip', 'image',
+          'accentMetric', 'isDeleted', 'authorId', 'tripId', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'activityKey', 'title', 'subtitle', 'category', 'district',
+          'duration', 'bestMoment', 'description', 'insiderTip', 'image',
+          'accentMetric', 'isDeleted', 'authorId', 'tripId', 'updatedAt'
+        ])
+        && data.activityKey is string && data.activityKey.size() >= 2 && data.activityKey.size() <= 64 && data.activityKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() <= 160
+        && data.category in ['ville', 'nature', 'gastronomie', 'insolite']
+        && data.district is string && data.district.size() <= 100
+        && data.duration is string && data.duration.size() <= 60
+        && data.bestMoment is string && data.bestMoment.size() <= 80
+        && data.description is string && data.description.size() <= 800
+        && data.insiderTip is string && data.insiderTip.size() <= 400
+        && data.image is string && data.image.size() <= 300
+        && data.accentMetric is string && data.accentMetric.size() <= 40
+        && data.isDeleted is bool
+        && isValidId(data.authorId) && data.authorId == request.auth.uid
+        && data.tripId == 'chongqing-2027'
+        && data.updatedAt is timestamp;
+    }
+
+    match /facts/{factId} {
+      allow get: if isVerifiedUser() && isValidId(factId) && existing().tripId == 'chongqing-2027';
+      allow list: if isVerifiedUser() && resource.data.tripId == 'chongqing-2027';
+      allow create: if isVerifiedUser()
+        && isValidId(factId)
+        && isValidFact(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(factId)
+        && isValidFact(incoming())
+        && existing().authorId == request.auth.uid
+        && incoming().authorId == existing().authorId
+        && incoming().tripId == existing().tripId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'authorName']);
+      allow delete: if isVerifiedUser()
+        && isValidId(factId)
+        && existing().authorId == request.auth.uid;
+    }
+
+    match /activitySelections/{selectionId} {
+      allow get: if isVerifiedUser() && isValidId(selectionId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(selectionId)
+        && isValidActivitySelection(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(selectionId)
+        && isValidActivitySelection(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().activityKey == existing().activityKey
+        && incoming().tripId == existing().tripId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'authorName', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(selectionId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /tripActivities/{activityId} {
+      allow get: if isVerifiedUser() && isValidId(activityId) && existing().tripId == 'chongqing-2027';
+      allow list: if isVerifiedUser() && resource.data.tripId == 'chongqing-2027';
+      allow create: if isVerifiedUser()
+        && isValidId(activityId)
+        && isValidTripActivity(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(activityId)
+        && isValidTripActivity(incoming())
+        && existing().tripId == 'chongqing-2027'
+        && incoming().activityKey == existing().activityKey
+        && incoming().tripId == existing().tripId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'category', 'district', 'duration',
+          'bestMoment', 'description', 'insiderTip', 'image',
+          'accentMetric', 'isDeleted', 'authorId', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(activityId)
+        && existing().tripId == 'chongqing-2027';
+    }
+  }
+}

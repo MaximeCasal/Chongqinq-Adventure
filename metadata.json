@@ -1,0 +1,6 @@
+{
+  "name": "Chongqing ’27 — Notre Aventure",
+  "description": "Carnet de voyage interactif pour notre départ vers Chongqing le 14 mars 2027 depuis Paris CDG : compte à rebours, faits insolites sur la Chine et Chongqing, ajout collaboratif et activités régionales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "Fact": {
+      "title": "Fact",
+      "description": "A user-contributed fun fact about China or Chongqing for the shared 2027 trip.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short headline for the fact.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "description": "Detailed description of the fact.",
+          "minLength": 8,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "description": "Whether the fact is about China, Chongqing, or a general shared trip note.",
+          "enum": ["china", "chongqing", "shared"]
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who added the fact.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the contributor.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tripId": {
+          "type": "string",
+          "description": "Identifier of the shared trip.",
+          "enum": ["chongqing-2027"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the fact was created."
+        }
+      },
+      "required": ["title", "body", "category", "authorId", "authorName", "tripId", "createdAt"]
+    },
+    "ActivitySelection": {
+      "title": "ActivitySelection",
+      "description": "A user's personal selection and note for a Chongqing trip activity.",
+      "type": "object",
+      "properties": {
+        "activityKey": {
+          "type": "string",
+          "description": "Identifier of the curated activity.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the user.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "description": "Trip planning status for this activity.",
+          "enum": ["must_do", "planned", "done"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short note from the user.",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        "tripId": {
+          "type": "string",
+          "description": "Identifier of the shared trip.",
+          "enum": ["chongqing-2027"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the selection was last updated."
+        }
+      },
+      "required": ["activityKey", "ownerId", "authorName", "status", "note", "tripId", "updatedAt"]
+    },
+    "TripActivity": {
+      "title": "TripActivity",
+      "description": "Custom or customized trip activity for the shared Chongqing 2027 itinerary.",
+      "type": "object",
+      "properties": {
+        "activityKey": {
+          "type": "string",
+          "description": "Stable identifier for the activity.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Activity title.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short subtitle.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Theme category.",
+          "enum": ["ville", "nature", "gastronomie", "insolite"]
+        },
+        "district": {
+          "type": "string",
+          "description": "Neighborhood or area.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "duration": {
+          "type": "string",
+          "description": "Suggested duration.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "bestMoment": {
+          "type": "string",
+          "description": "Best time of day.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description.",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "insiderTip": {
+          "type": "string",
+          "description": "Practical tip for the trip.",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "image": {
+          "type": "string",
+          "description": "Optional local asset path for card cover.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "accentMetric": {
+          "type": "string",
+          "description": "Optional metric displayed on typographic cards.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "True when a starter activity has been removed."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator or last editor.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tripId": {
+          "type": "string",
+          "description": "Identifier of the shared trip.",
+          "enum": ["chongqing-2027"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the activity was saved."
+        }
+      },
+      "required": [
+        "activityKey",
+        "title",
+        "subtitle",
+        "category",
+        "district",
+        "duration",
+        "bestMoment",
+        "description",
+        "insiderTip",
+        "image",
+        "accentMetric",
+        "isDeleted",
+        "authorId",
+        "tripId",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/facts/{factId}": {
+      "schema": {
+        "$ref": "#/entities/Fact"
+      },
+      "description": "Shared fun facts contributed by trip companions about China and Chongqing."
+    },
+    "/activitySelections/{selectionId}": {
+      "schema": {
+        "$ref": "#/entities/ActivitySelection"
+      },
+      "description": "Trip activity selections and notes scoped to each user and the chongqing-2027 trip."
+    },
+    "/tripActivities/{activityId}": {
+      "schema": {
+        "$ref": "#/entities/TripActivity"
+      },
+      "description": "User-added, edited, or deleted activities for the shared chongqing-2027 trip."
+    }
+  }
+}
